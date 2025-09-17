@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Holds - Digital Library</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav a:hover {
+            color: #667eea;
+        }
+        
+        .holds-section {
+            background: white;
+            padding: 4rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+        
+        .holds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+        
+        .hold-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border: 1px solid #f0f0f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hold-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        .hold-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+        
+        .hold-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .hold-author {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .hold-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .hold-details {
+            margin-bottom: 1.5rem;
+        }
+        
+        .hold-detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .hold-detail-label {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .hold-detail-value {
+            color: #333;
+        }
+        
+        .hold-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .no-holds {
+            text-align: center;
+            padding: 4rem 0;
+            color: #666;
+        }
+        
+        .no-holds i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+        
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .holds-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hold-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .hold-actions {
+                flex-direction: column;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <i class="fas fa-book"></i> Digital Library
+                </a>
+                <nav class="nav">
+                    <a href="/">Home</a>
+                    <a href="/search">Search</a>
+                    <a href="/holds">My Holds</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="holds-section">
+        <div class="container">
+            <h1 class="section-title">My Holds</h1>
+            
+            {% if holds %}
+            <div class="holds-grid">
+                {% for hold in holds %}
+                <div class="hold-card">
+                    <div class="hold-header">
+                        <div>
+                            <h3 class="hold-title">{{ hold.book_title }}</h3>
+                            <p class="hold-author">by {{ hold.book_author }}</p>
+                        </div>
+                        <span class="hold-status status-active">{{ hold.status.title() }}</span>
+                    </div>
+                    
+                    <div class="hold-details">
+                        <div class="hold-detail-item">
+                            <span class="hold-detail-label">Your Name:</span>
+                            <span class="hold-detail-value">{{ hold.user_name }}</span>
+                        </div>
+                        <div class="hold-detail-item">
+                            <span class="hold-detail-label">Email:</span>
+                            <span class="hold-detail-value">{{ hold.user_email }}</span>
+                        </div>
+                        <div class="hold-detail-item">
+                            <span class="hold-detail-label">Hold Date:</span>
+                            <span class="hold-detail-value">{{ hold.hold_date[:10] }}</span>
+                        </div>
+                        <div class="hold-detail-item">
+                            <span class="hold-detail-label">Expires:</span>
+                            <span class="hold-detail-value">{{ hold.expiry_date[:10] }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="hold-actions">
+                        <a href="/book/{{ hold.book_id }}" class="btn btn-primary">
+                            <i class="fas fa-eye"></i> View Book
+                        </a>
+                        <button class="btn btn-danger" onclick="cancelHold('{{ hold.id }}')">
+                            <i class="fas fa-times"></i> Cancel Hold
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-holds">
+                <i class="fas fa-bookmark"></i>
+                <h3>No holds found</h3>
+                <p>You haven't placed any holds yet. Browse our collection and place your first hold!</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Browse Books</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Digital Library - Personal Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function cancelHold(holdId) {
+            if (confirm('Are you sure you want to cancel this hold?')) {
+                fetch(`/api/holds/${holdId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert('Error: ' + data.error);
+                    } else {
+                        alert('Hold cancelled successfully!');
+                        location.reload();
+                    }
+                })
+                .catch(error => {
+                    alert('An error occurred. Please try again.');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

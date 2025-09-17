@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results - Digital Library</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav a:hover {
+            color: #667eea;
+        }
+        
+        .search-section {
+            background: white;
+            padding: 2rem 0;
+        }
+        
+        .search-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .search-title {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .search-query {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-box:focus {
+            border-color: #667eea;
+        }
+        
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .results-section {
+            background: white;
+            padding: 2rem 0;
+        }
+        
+        .results-count {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .book-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        .book-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .book-author {
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .book-genre {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .book-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .status-available {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .status-unavailable {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 4rem 0;
+            color: #666;
+        }
+        
+        .no-results i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #ddd;
+        }
+        
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        @media (max-width: 768px) {
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <i class="fas fa-book"></i> Digital Library
+                </a>
+                <nav class="nav">
+                    <a href="/">Home</a>
+                    <a href="/search">Search</a>
+                    <a href="/holds">My Holds</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="search-section">
+        <div class="container">
+            <div class="search-header">
+                <h1 class="search-title">Search Books</h1>
+                <div class="search-container">
+                    <input type="text" id="searchInput" class="search-box" placeholder="Search for books, authors, genres..." value="{{ query }}">
+                    <button class="search-btn" onclick="searchBooks()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="results-section">
+        <div class="container">
+            <div class="results-count">
+                {% if query %}
+                    Found {{ books|length }} result(s) for "{{ query }}"
+                {% else %}
+                    Showing all {{ books|length }} books
+                {% endif %}
+            </div>
+            
+            {% if books %}
+            <div class="books-grid">
+                {% for book in books %}
+                <div class="book-card">
+                    <h3 class="book-title">{{ book.title }}</h3>
+                    <p class="book-author">by {{ book.author }}</p>
+                    <span class="book-genre">{{ book.genre }}</span>
+                    <p class="book-description">{{ book.description }}</p>
+                    <p class="book-year">Published: {{ book.year }}</p>
+                    <p class="book-status">
+                        Status: 
+                        <span class="{% if book.available %}status-available{% else %}status-unavailable{% endif %}">
+                            {% if book.available %}Available{% else %}Unavailable{% endif %}
+                        </span>
+                    </p>
+                    <div class="book-actions">
+                        {% if book.from_openlibrary %}
+                            <button class="btn btn-success" onclick="addBookFromSearch('{{ book.isbn }}', '{{ book.title }}', '{{ book.author }}')">
+                                <i class="fas fa-plus"></i> Add to Library
+                            </button>
+                            <span class="btn btn-secondary" style="background: #e3f2fd; color: #1976d2;">
+                                <i class="fas fa-external-link-alt"></i> From Open Library
+                            </span>
+                            {% if not book.has_isbn %}
+                            <span class="btn btn-secondary" style="background: #fff3cd; color: #856404; font-size: 0.8rem;">
+                                <i class="fas fa-info-circle"></i> No ISBN Available
+                            </span>
+                            {% endif %}
+                        {% else %}
+                            <a href="/book/{{ book.id }}" class="btn btn-primary">View Details</a>
+                            {% if book.available %}
+                            <button class="btn btn-success" onclick="openHoldModal('{{ book.id }}', '{{ book.title }}', '{{ book.author }}')">
+                                Place Hold
+                            </button>
+                            {% else %}
+                            <button class="btn btn-secondary" disabled>Not Available</button>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results">
+                <i class="fas fa-search"></i>
+                <h3>No books found</h3>
+                <p>Try searching with different keywords or browse all books.</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Browse All Books</a>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Digital Library - Personal Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function searchBooks() {
+            const query = document.getElementById('searchInput').value;
+            if (query.trim()) {
+                window.location.href = `/search?q=${encodeURIComponent(query)}`;
+            } else {
+                window.location.href = '/search';
+            }
+        }
+
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchBooks();
+            }
+        });
+
+        function openHoldModal(bookId, bookTitle, bookAuthor) {
+            // For now, redirect to book detail page
+            window.location.href = `/book/${bookId}`;
+        }
+        
+        function addBookFromSearch(isbn, title, author) {
+            if (confirm(`Add "${title}" by ${author} to your library?`)) {
+                // Check if this is a book with a real ISBN or a temporary one
+                const hasRealISBN = isbn && isbn !== 'Unknown' && !isbn.startsWith('TEMP_');
+                
+                let requestData;
+                if (hasRealISBN) {
+                    // Use ISBN-based addition
+                    requestData = { isbn: isbn };
+                } else {
+                    // Find the book data from the current search results and pass it directly
+                    const bookElement = event.target.closest('.book-card');
+                    const bookData = {
+                        title: title,
+                        author: author,
+                        isbn: isbn || `TEMP_${Date.now()}`,
+                        publish_date: bookElement.querySelector('.book-year')?.textContent?.replace('Published: ', '') || 'Unknown',
+                        publisher: 'Unknown',
+                        cover_url: bookElement.querySelector('.book-cover img')?.src || null,
+                        description: bookElement.querySelector('.book-description')?.textContent || `Published in ${new Date().getFullYear()}`,
+                        genre: 'Unknown',
+                        year: parseInt(bookElement.querySelector('.book-year')?.textContent?.replace('Published: ', '') || new Date().getFullYear())
+                    };
+                    requestData = { book_data: bookData };
+                }
+                
+                $.ajax({
+                    url: '/api/add-book',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(requestData),
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Book added to library successfully!');
+                            // Refresh the search results
+                            location.reload();
+                        } else {
+                            alert('Error: ' + (response.error || 'Could not add book'));
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Error adding book. Please try again.');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

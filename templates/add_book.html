@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Book - Digital Library</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .nav a:hover {
+            color: #667eea;
+        }
+        
+        .add-book-section {
+            background: white;
+            padding: 4rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+        
+        .search-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .book-preview {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .book-preview.show {
+            display: block;
+        }
+        
+        .book-preview-content {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+        
+        .book-cover {
+            width: 150px;
+            height: 200px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        
+        .book-info {
+            flex: 1;
+        }
+        
+        .book-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .book-author {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .book-details {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .book-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #dee2e6;
+        }
+        
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+        
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+        }
+        
+        @media (max-width: 768px) {
+            .book-preview-content {
+                flex-direction: column;
+            }
+            
+            .book-cover {
+                width: 100px;
+                height: 150px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <i class="fas fa-book"></i> Digital Library
+                </a>
+                <nav class="nav">
+                    <a href="/">Home</a>
+                    <a href="/search">Search</a>
+                    <a href="/add-book">Add Book</a>
+                    <a href="/holds">My Holds</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <section class="add-book-section">
+        <div class="container">
+            <h1 class="section-title">Add Book by ISBN</h1>
+            
+            <div class="search-form">
+                <div id="alertContainer"></div>
+                
+                <div class="form-group">
+                    <label for="isbnInput">Enter ISBN (10 or 13 digits):</label>
+                    <input type="text" id="isbnInput" placeholder="e.g., 9780061120084" maxlength="13">
+                </div>
+                
+                <button class="btn btn-primary" id="searchBtn">
+                    <i class="fas fa-search"></i> Search Book
+                </button>
+            </div>
+            
+            <div class="book-preview" id="bookPreview">
+                <div class="book-preview-content">
+                    <div class="book-cover" id="bookCover">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <div class="book-info">
+                        <h3 class="book-title" id="bookTitle"></h3>
+                        <p class="book-author" id="bookAuthor"></p>
+                        <div class="book-details" id="bookDetails"></div>
+                        <div class="book-actions">
+                            <button class="btn btn-success" id="addBookBtn">
+                                <i class="fas fa-plus"></i> Add to Library
+                            </button>
+                            <button class="btn btn-secondary" id="cancelBtn">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Digital Library - Personal Project. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentBook = null;
+        
+        $(document).ready(function() {
+            $('#searchBtn').click(function() {
+                searchBook();
+            });
+            
+            $('#isbnInput').keypress(function(e) {
+                if (e.which === 13) {
+                    searchBook();
+                }
+            });
+            
+            $('#addBookBtn').click(function() {
+                addBook();
+            });
+            
+            $('#cancelBtn').click(function() {
+                cancelPreview();
+            });
+        });
+        
+        function searchBook() {
+            const isbn = $('#isbnInput').val().trim();
+            
+            if (!isbn) {
+                showAlert('error', 'Please enter an ISBN');
+                return;
+            }
+            
+            // Validate ISBN format (10 or 13 digits)
+            if (!/^\d{10}$|^\d{13}$/.test(isbn)) {
+                showAlert('error', 'Please enter a valid 10 or 13 digit ISBN');
+                return;
+            }
+            
+            $('#searchBtn').prop('disabled', true).text('Searching...');
+            $('#bookPreview').removeClass('show');
+            
+            $.ajax({
+                url: '/api/search-isbn',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ isbn: isbn }),
+                success: function(response) {
+                    if (response.success) {
+                        currentBook = response.book;
+                        displayBookPreview(response.book);
+                        showAlert('success', 'Book found successfully!');
+                    } else {
+                        showAlert('error', response.error || 'Book not found');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    showAlert('error', 'Error searching for book. Please try again.');
+                },
+                complete: function() {
+                    $('#searchBtn').prop('disabled', false).html('<i class="fas fa-search"></i> Search Book');
+                }
+            });
+        }
+        
+        function displayBookPreview(book) {
+            $('#bookTitle').text(book.title);
+            $('#bookAuthor').text('by ' + book.author);
+            $('#bookDetails').html(`
+                <p><strong>ISBN:</strong> ${book.isbn}</p>
+                <p><strong>Publisher:</strong> ${book.publisher}</p>
+                <p><strong>Published:</strong> ${book.publish_date}</p>
+                <p><strong>Description:</strong> ${book.description}</p>
+            `);
+            
+            if (book.cover_url) {
+                $('#bookCover').html(`<img src="${book.cover_url}" alt="${book.title}">`);
+            } else {
+                $('#bookCover').html('<i class="fas fa-book"></i>');
+            }
+            
+            $('#bookPreview').addClass('show');
+        }
+        
+        function addBook() {
+            if (!currentBook) return;
+            
+            $('#addBookBtn').prop('disabled', true).text('Adding...');
+            
+            $.ajax({
+                url: '/api/add-book',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ isbn: currentBook.isbn }),
+                success: function(response) {
+                    if (response.success) {
+                        showAlert('success', 'Book added to library successfully!');
+                        cancelPreview();
+                        $('#isbnInput').val('');
+                    } else {
+                        showAlert('error', response.error || 'Error adding book');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    showAlert('error', 'Error adding book. Please try again.');
+                },
+                complete: function() {
+                    $('#addBookBtn').prop('disabled', false).html('<i class="fas fa-plus"></i> Add to Library');
+                }
+            });
+        }
+        
+        function cancelPreview() {
+            $('#bookPreview').removeClass('show');
+            currentBook = null;
+        }
+        
+        function showAlert(type, message) {
+            const alertHtml = `<div class="alert alert-${type}">${message}</div>`;
+            $('#alertContainer').html(alertHtml);
+            
+            // Auto-hide success alerts after 3 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    $('#alertContainer').empty();
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

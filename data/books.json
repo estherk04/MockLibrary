@@ -1,0 +1,41 @@
+[
+  {
+    "title": "Living emunah",
+    "author": "David Ashear",
+    "isbn": "TEMP_c69473ff",
+    "publish_date": "2014",
+    "publisher": "Unknown",
+    "cover_url": null,
+    "description": "Published in 2014",
+    "genre": "Unknown",
+    "year": 2014,
+    "id": "bf8e2ce8-cd17-4cdb-9ba1-27dd0aca8d81",
+    "available": true
+  },
+  {
+    "title": "After That Night",
+    "author": "Karin Slaughter",
+    "isbn": "TEMP_a3690012",
+    "publish_date": "2023",
+    "publisher": "Unknown",
+    "cover_url": null,
+    "description": "Published in 2023",
+    "genre": "Unknown",
+    "year": 2023,
+    "id": "bfd30e5e-a2b2-4f8a-97f1-51afc9284573",
+    "available": true
+  },
+  {
+    "title": "Computer science",
+    "author": "Behrouz A. Forouzan",
+    "isbn": "TEMP_5106c06b",
+    "publish_date": "1997",
+    "publisher": "Unknown",
+    "cover_url": null,
+    "description": "Published in 1997",
+    "genre": "Unknown",
+    "year": 1997,
+    "id": "136a9093-f0bb-4892-be00-a05c77ca2895",
+    "available": true
+  }
+]
